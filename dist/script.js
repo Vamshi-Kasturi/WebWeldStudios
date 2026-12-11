@@ -1,44 +1,248 @@
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
-menuButton.addEventListener('click', () => {
-  const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
-  menuButton.setAttribute('aria-expanded', String(!isOpen));
-  menuButton.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
-  navigation.classList.toggle('is-open', !isOpen);
-});
-function closeMenu() {
+
+function closeMenu(returnFocus = false) {
+  if (!menuButton || !navigation) return;
+  const wasOpen = menuButton.getAttribute('aria-expanded') === 'true';
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', 'Open navigation');
   navigation.classList.remove('is-open');
+  if (returnFocus && wasOpen) menuButton.focus();
 }
-navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-document.addEventListener('click', event => { if (!navigation.contains(event.target) && !menuButton.contains(event.target)) closeMenu(); });
 
-document.querySelectorAll('[data-theme]').forEach(button => {
+if (menuButton && navigation) {
+  menuButton.addEventListener('click', () => {
+    const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-expanded', String(!isOpen));
+    menuButton.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+    navigation.classList.toggle('is-open', !isOpen);
+  });
+
+  navigation.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => closeMenu());
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu(true);
+  });
+
+  document.addEventListener('click', event => {
+    if (!navigation.contains(event.target) && !menuButton.contains(event.target)) {
+      closeMenu();
+    }
+  });
+}
+
+// Project preview view switcher (Dark / Light / Mobile)
+const viewButtons = document.querySelectorAll('[data-view]');
+const projectBrowser = document.querySelector('#project-browser');
+const projectPhone = document.querySelector('#project-phone');
+const projectImage = document.querySelector('#project-image');
+const previewLabel = document.querySelector('#preview-label');
+
+const VIEW_LABELS = {
+  dark: 'NEWSPOT / DESKTOP DARK',
+  light: 'NEWSPOT / DESKTOP LIGHT',
+  mobile: 'NEWSPOT / MOBILE'
+};
+
+let preloaded = false;
+function preloadPreviewAssets() {
+  if (preloaded) return;
+  preloaded = true;
+  ['assets/newspot-light.jpg', 'assets/newspot-mobile.jpg'].forEach(src => {
+    const img = new Image();
+    img.src = src;
+  });
+}
+
+viewButtons.forEach(button => {
+  button.addEventListener('pointerenter', preloadPreviewAssets, { once: true });
+  button.addEventListener('focus', preloadPreviewAssets, { once: true });
   button.addEventListener('click', () => {
-    const theme = button.dataset.theme;
-    document.querySelectorAll('[data-theme]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    const preview = document.querySelector('#project-image');
-    preview.src = theme === 'light' ? 'assets/newspot-light.jpg' : 'assets/newspot-desktop.jpg';
-    preview.alt = `NewSpot desktop website in ${theme} mode`;
+    const view = button.dataset.view;
+    viewButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    if (previewLabel && VIEW_LABELS[view]) {
+      previewLabel.textContent = VIEW_LABELS[view];
+    }
+
+    const isMobile = view === 'mobile';
+    if (projectBrowser) projectBrowser.hidden = isMobile;
+    if (projectPhone) projectPhone.hidden = !isMobile;
+
+    if (!isMobile && projectImage) {
+      projectImage.src = view === 'light' ? 'assets/newspot-light.jpg' : 'assets/newspot-desktop.jpg';
+      projectImage.alt = `NewSpot desktop website in ${view} mode`;
+    }
   });
 });
 
-document.querySelector('#brief-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
-  const name = data.get('name').trim();
-  const idea = data.get('idea').trim();
-  if (!name || !idea) {
-    document.querySelector('#form-status').textContent = 'Please add your name and a short description of your idea.';
-    form.elements[!name ? 'name' : 'idea'].focus();
-    return;
-  }
-  const business = data.get('business').trim();
-  const message = `Hi Web Weld Studios!\n\nI'm ${name}${business ? ` from ${business}` : ''}.\nI'm looking for: ${data.get('service')}.\n\n${idea}`;
-  window.open(`https://wa.me/918897634760?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  document.querySelector('#form-status').textContent = 'Your brief is ready in WhatsApp. Review it there before sending.';
+// Pre-select service when jumping from the Services accordion
+const form = document.querySelector('#brief-form');
+const formStatus = document.querySelector('#form-status');
+
+document.querySelectorAll('.service-cta[data-service]').forEach(link => {
+  link.addEventListener('click', () => {
+    if (!form) return;
+    const service = link.dataset.service;
+    const serviceField = form.elements.service;
+    if (serviceField) serviceField.value = service;
+    if (formStatus) {
+      formStatus.textContent = `Selected "${service}" — add your details below when ready.`;
+    }
+  });
 });
-document.querySelector('#year').textContent = new Date().getFullYear();
+
+// Brief validation & multi-channel submission (WhatsApp, Email, Copy)
+function buildBrief() {
+  if (!form) return null;
+  const data = new FormData(form);
+  const name = String(data.get('name') || '').trim();
+  const email = String(data.get('email') || '').trim();
+  const business = String(data.get('business') || '').trim();
+  const timeline = String(data.get('timeline') || '').trim();
+  const service = String(data.get('service') || '').trim();
+  const idea = String(data.get('idea') || '').trim();
+
+  const missingField = !name
+    ? 'name'
+    : !email
+      ? 'email'
+      : !business
+        ? 'business'
+        : !timeline
+          ? 'timeline'
+          : !service
+            ? 'service'
+            : !idea
+              ? 'idea'
+              : null;
+
+  if (missingField) {
+    if (formStatus) {
+      formStatus.textContent = 'Please complete all fields before sending your brief.';
+    }
+    form.elements[missingField].focus();
+    return null;
+  }
+
+  if (!form.elements.email.checkValidity()) {
+    if (formStatus) {
+      formStatus.textContent = 'Please enter a valid email address.';
+    }
+    form.elements.email.focus();
+    return null;
+  }
+
+  const lines = [
+    'Hi Web Weld Studios!',
+    '',
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Business / Brand: ${business}`,
+    `Looking for: ${service}`,
+    `Timeline: ${timeline}`,
+    '',
+    'Project idea:',
+    idea
+  ];
+
+  return {
+    name,
+    business,
+    service,
+    message: lines.join('\n')
+  };
+}
+
+if (form) {
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const brief = buildBrief();
+    if (!brief) return;
+    window.open(
+      `https://wa.me/918897634760?text=${encodeURIComponent(brief.message)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+    if (formStatus) {
+      formStatus.textContent = 'Your brief is ready in WhatsApp. Review it there before sending.';
+    }
+  });
+
+  const emailButton = document.querySelector('#email-submit');
+  if (emailButton) {
+    emailButton.addEventListener('click', () => {
+      const brief = buildBrief();
+      if (!brief) return;
+      const subject = `Project inquiry: ${brief.service}${brief.business ? ` (${brief.business})` : ''}`;
+      window.location.href = `mailto:webweldstudios@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief.message)}`;
+      if (formStatus) {
+        formStatus.textContent = 'Opening your email app with your project brief ready to send.';
+      }
+    });
+  }
+
+  const copyButton = document.querySelector('#copy-brief');
+  if (copyButton) {
+    copyButton.addEventListener('click', async () => {
+      const brief = buildBrief();
+      if (!brief) return;
+      try {
+        await navigator.clipboard.writeText(brief.message);
+        if (formStatus) {
+          formStatus.textContent = 'Brief copied to your clipboard.';
+        }
+      } catch {
+        if (formStatus) {
+          formStatus.textContent = 'Could not access clipboard — please use WhatsApp or Email instead.';
+        }
+      }
+    });
+  }
+}
+
+// Progressive reveal & active navigation highlighting
+const revealElements = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window && revealElements.length) {
+  document.documentElement.classList.add('js-ready');
+  const revealObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+  );
+  revealElements.forEach(el => revealObserver.observe(el));
+}
+
+const navLinks = Array.from(document.querySelectorAll('#navigation a[href^="#"]'));
+const sections = navLinks
+  .map(link => document.querySelector(link.getAttribute('href')))
+  .filter(Boolean);
+
+if ('IntersectionObserver' in window && sections.length) {
+  const navObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = `#${entry.target.id}`;
+          navLinks.forEach(link => {
+            link.classList.toggle('is-active', link.getAttribute('href') === id);
+          });
+        }
+      });
+    },
+    { rootMargin: '-35% 0px -55% 0px' }
+  );
+  sections.forEach(section => navObserver.observe(section));
+}
+
+const yearEl = document.querySelector('#year');
+if (yearEl) {
+  yearEl.textContent = new Date().getFullYear();
+}
