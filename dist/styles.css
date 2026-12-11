@@ -8,3 +8,5 @@
 
 /* Keep navigation, form labels and service copy comfortable to read. */
 .eyebrow{font-size:.875rem;letter-spacing:.09em}.hero .eyebrow{font-size:.75rem}.project-type,.project-summary>p,.services-intro>p:not(.eyebrow),.service-list details p,.process p{font-size:1rem}.view-switch button,.tags span,label,.form-note,.contact-channels,.contact-channels span{font-size:.875rem}.hero-foot,.preview-label,.art-label,.art-caption{font-size:.75rem}.hero-art .browser-bar,.project-browser .browser-bar{font-size:.75rem}.footer>span,.footer>p{font-size:.875rem}@media(max-width:760px){.hero .eyebrow{font-size:.75rem}.hero-foot{font-size:.65rem}.preview-label{font-size:.65rem}.hero-art .browser-bar,.project-browser .browser-bar{font-size:.65rem}.footer>span{font-size:.75rem}}
+
+@media(max-width:480px){.strip-inner span:nth-of-type(3),.strip-inner b:nth-of-type(2){display:none}.strip-inner{justify-content:center}}
