@@ -50,7 +50,7 @@ let preloaded = false;
 function preloadPreviewAssets() {
   if (preloaded) return;
   preloaded = true;
-  ['assets/newspot-light.jpg', 'assets/newspot-mobile.jpg'].forEach(src => {
+  ['assets/newspot-light.webp', 'assets/newspot-mobile.webp'].forEach(src => {
     const img = new Image();
     img.src = src;
   });
@@ -71,7 +71,7 @@ viewButtons.forEach(button => {
     if (projectPhone) projectPhone.hidden = !isMobile;
 
     if (!isMobile && projectImage) {
-      projectImage.src = view === 'light' ? 'assets/newspot-light.jpg' : 'assets/newspot-desktop.jpg';
+      projectImage.src = view === 'light' ? 'assets/newspot-light.webp' : 'assets/newspot-desktop.webp';
       projectImage.alt = `NewSpot desktop website in ${view} mode`;
     }
   });
@@ -102,27 +102,25 @@ function buildBrief() {
   const business = String(data.get('business') || '').trim();
   const timeline = String(data.get('timeline') || '').trim();
   const service = String(data.get('service') || '').trim();
+  const budget = String(data.get('budget') || '').trim();
   const idea = String(data.get('idea') || '').trim();
 
-  const missingField = !name
-    ? 'name'
-    : !email
-      ? 'email'
-      : !business
-        ? 'business'
-        : !timeline
-          ? 'timeline'
-          : !service
-            ? 'service'
-            : !idea
-              ? 'idea'
-              : null;
+  const requiredFields = [
+    ['name', name],
+    ['email', email],
+    ['business', business],
+    ['timeline', timeline],
+    ['service', service],
+    ['budget', budget],
+    ['idea', idea]
+  ];
+  const missingEntry = requiredFields.find(([, value]) => !value);
 
-  if (missingField) {
+  if (missingEntry) {
     if (formStatus) {
       formStatus.textContent = 'Please complete all fields before sending your brief.';
     }
-    form.elements[missingField].focus();
+    form.elements[missingEntry[0]].focus();
     return null;
   }
 
@@ -141,6 +139,7 @@ function buildBrief() {
     `Email: ${email}`,
     `Business / Brand: ${business}`,
     `Looking for: ${service}`,
+    `Estimated budget: ${budget}`,
     `Timeline: ${timeline}`,
     '',
     'Project idea:',
@@ -202,6 +201,65 @@ if (form) {
   }
 }
 
+// One-click email copy
+const copyEmailButton = document.querySelector('#copy-email');
+if (copyEmailButton) {
+  let resetTimer;
+  copyEmailButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('webweldstudios@gmail.com');
+      copyEmailButton.textContent = 'Copied!';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        copyEmailButton.textContent = 'Copy email';
+      }, 2000);
+    } catch {
+      copyEmailButton.textContent = 'Copy failed';
+    }
+  });
+}
+
+// Smooth <details> accordion animation
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.accordion-list details').forEach(details => {
+  const summary = details.querySelector('summary');
+  const body = details.querySelector('.accordion-body');
+  if (!summary || !body || typeof body.animate !== 'function') return;
+
+  let activeAnimation = null;
+
+  summary.addEventListener('click', event => {
+    if (prefersReducedMotion.matches) return;
+    event.preventDefault();
+    if (activeAnimation) {
+      activeAnimation.cancel();
+      activeAnimation = null;
+    }
+
+    if (details.open) {
+      const startHeight = body.offsetHeight;
+      activeAnimation = body.animate(
+        [{ height: `${startHeight}px`, opacity: 1 }, { height: '0px', opacity: 0 }],
+        { duration: 220, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
+      );
+      activeAnimation.onfinish = () => {
+        details.open = false;
+        activeAnimation = null;
+      };
+    } else {
+      details.open = true;
+      const endHeight = body.scrollHeight;
+      activeAnimation = body.animate(
+        [{ height: '0px', opacity: 0 }, { height: `${endHeight}px`, opacity: 1 }],
+        { duration: 240, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
+      );
+      activeAnimation.onfinish = () => {
+        activeAnimation = null;
+      };
+    }
+  });
+});
+
 // Progressive reveal & active navigation highlighting
 const revealElements = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window && revealElements.length) {
@@ -232,7 +290,13 @@ if ('IntersectionObserver' in window && sections.length) {
         if (entry.isIntersecting) {
           const id = `#${entry.target.id}`;
           navLinks.forEach(link => {
-            link.classList.toggle('is-active', link.getAttribute('href') === id);
+            const isActive = link.getAttribute('href') === id;
+            link.classList.toggle('is-active', isActive);
+            if (isActive) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
           });
         }
       });

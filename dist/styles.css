@@ -13,7 +13,7 @@
   background: var(--bg);
   color: var(--text);
   scroll-behavior: smooth;
-  scroll-padding-top: 30px;
+  scroll-padding-top: 112px;
 }
 
 * {
@@ -86,13 +86,22 @@ img {
 }
 
 /* Header & Navigation */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(7, 16, 18, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
 .header {
   position: relative;
-  height: 112px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
 }
 
 .brand {
@@ -717,12 +726,21 @@ details[open] .detail-mark::after {
   transform: rotate(0);
 }
 
+.service-list .accordion-body {
+  overflow: hidden;
+  padding-bottom: 24px;
+}
+
 .service-list details p {
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.8;
   max-width: 450px;
   margin: 0 32px 14px 0;
+}
+
+.service-list details p:last-child {
+  margin-bottom: 0;
 }
 
 .service-cta {
@@ -732,7 +750,7 @@ details[open] .detail-mark::after {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--cyan);
-  margin: 0 0 24px;
+  margin: 0;
 }
 
 .service-cta span {
@@ -799,6 +817,12 @@ details[open] .detail-mark::after {
   max-width: 320px;
 }
 
+/* FAQ */
+.faq-section {
+  background: #0c181b;
+  border-top: 1px solid var(--line);
+}
+
 /* Contact */
 .contact-section {
   background: #113035;
@@ -822,6 +846,13 @@ details[open] .detail-mark::after {
   margin: 23px 0 27px;
 }
 
+.email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
 .contact-email {
   display: inline-block;
   font-size: 1.12rem;
@@ -831,6 +862,22 @@ details[open] .detail-mark::after {
   transition: color 0.2s, border-color 0.2s;
 }
 
+.copy-email {
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid #3b5b60;
+  border-radius: 3px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.copy-email:hover {
+  background: #0b252a;
+  border-color: var(--cyan);
+}
+
 .contact-email:hover {
   color: var(--cyan);
   border-color: var(--cyan);
@@ -838,7 +885,8 @@ details[open] .detail-mark::after {
 
 .contact-channels {
   display: flex;
-  gap: 35px;
+  flex-wrap: wrap;
+  gap: 22px 35px;
   margin-top: 35px;
   font-size: 0.875rem;
 }
@@ -983,6 +1031,29 @@ select {
   transform: none;
 }
 
+/* 404 Page */
+.not-found {
+  padding-block: 110px 130px;
+}
+
+.not-found h1 {
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 4.2vw, 4.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+  margin: 0 0 24px;
+}
+
+.not-found h1 em {
+  font-style: normal;
+  color: var(--cyan);
+}
+
+.not-found .hero-description {
+  max-width: 520px;
+}
+
 /* Responsive */
 @media (min-width: 1600px) {
   .hero {
@@ -1091,12 +1162,16 @@ select {
 }
 
 @media (max-width: 760px) {
+  :root {
+    scroll-padding-top: 90px;
+  }
+
   .wrap {
     width: calc(100% - 40px);
   }
 
   .header {
-    height: 86px;
+    height: 78px;
   }
 
   .brand {
@@ -1131,10 +1206,10 @@ select {
     font-size: 1.1rem;
   }
 
-  .header nav {
+  .menu-toggle + nav {
     display: none;
     position: absolute;
-    top: 75px;
+    top: calc(100% + 10px);
     left: 0;
     right: 0;
     background: #11252a;
@@ -1146,13 +1221,13 @@ select {
     border-radius: 4px;
   }
 
-  .header nav.is-open {
+  .menu-toggle + nav.is-open {
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .header nav a {
+  .menu-toggle + nav a {
     padding: 15px;
   }
 
@@ -1381,7 +1456,7 @@ select {
   }
 
   .contact-channels {
-    gap: 38px;
+    gap: 22px 32px;
     margin-top: 27px;
   }
 
