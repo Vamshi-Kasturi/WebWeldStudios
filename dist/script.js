@@ -160,7 +160,7 @@ if (form) {
     const brief = buildBrief();
     if (!brief) return;
     window.open(
-      `https://wa.me/918897634760?text=${encodeURIComponent(brief.message)}`,
+      `https://wa.me/918367604760?text=${encodeURIComponent(brief.message)}`,
       '_blank',
       'noopener,noreferrer'
     );
