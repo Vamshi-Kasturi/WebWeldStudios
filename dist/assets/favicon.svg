@@ -1,7 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#071012"/>
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#1e3e42" stroke-width="2"/>
-  <text x="12" y="42" fill="#a2f1f3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="700">{</text>
-  <line x1="36" y1="16" x2="28" y2="48" stroke="#a2f1f3" stroke-width="3.2" stroke-linecap="round"/>
-  <text x="40" y="42" fill="#a2f1f3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="700">}</text>
+  <defs>
+    <linearGradient id="wws-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe"/>
+      <stop offset="50%" stop-color="#4facfe"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#070b13"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  <text x="12" y="42" fill="url(#wws-grad)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="700">{</text>
+  <line x1="36" y1="16" x2="28" y2="48" stroke="url(#wws-grad)" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="40" y="42" fill="url(#wws-grad)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="700">}</text>
 </svg>
